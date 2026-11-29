@@ -107,9 +107,10 @@ export function Highlights({ dishes }) {
         <h2 className="text-[32px] leading-[1.1] font-semibold md:text-[48px]">أطباق بتحبها.</h2>
         <p className="mt-2 text-[17px] text-stone-500 md:text-[20px]">اسحب، اختار، واطلب من المطعم مباشرة.</p>
       </div>
-      {/* A sideways-scrolling row also clips up and down, so it gets room inside for a card to lift and grow
-          on hover or press (pb + -mb keeps the spacing below unchanged). */}
-      <div ref={rowRef} className="no-scrollbar -mb-10 overflow-x-auto scroll-smooth pt-8 pb-10">
+      {/* A sideways-scrolling row also clips up and down, so it gets room inside for a lifted card and its hover
+          glow and shadow (about 60px above and 85px below); otherwise they end in a hard straight edge. The negative
+          margins give that room back, so the spacing around the row is unchanged. */}
+      <div ref={rowRef} className="no-scrollbar -mt-12 -mb-28 overflow-x-auto scroll-smooth pt-20 pb-28">
         <ul ref={listRef} className="flex snap-x snap-mandatory scroll-px-3 gap-4 px-3">
           {dishes.map((d) => (
             <li key={d.name} className="w-[72vw] max-w-[320px] shrink-0 snap-start">
