@@ -4,6 +4,7 @@ import compression from 'compression'
 import cors from 'cors'
 import express from 'express'
 import { config } from './config.js'
+import { publicCache } from './lib/publicCache.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
 import { authLimiter } from './middleware/rateLimit.js'
 import adminRoutes from './routes/admin.routes.js'
@@ -65,8 +66,15 @@ app.use(
   ],
   authLimiter,
 )
+// Writes that can change the public restaurant pages (settings, menu, hiding a restaurant or a user, an owner
+// verifying their email) clear their cache once the change is saved.
+app.use(['/api/my-restaurant', '/api/admin', '/api/auth'], (req, res, next) => {
+  if (req.method !== 'GET') res.on('finish', publicCache.clear)
+  next()
+})
+
 app.use('/api/auth', authRoutes)
-app.use('/api/restaurants', restaurantsRoutes)
+app.use('/api/restaurants', publicCache.middleware, restaurantsRoutes)
 app.use('/api/orders', ordersRoutes)
 app.use('/api/my-restaurant', myRestaurantRoutes)
 app.use('/api/admin', adminRoutes)
