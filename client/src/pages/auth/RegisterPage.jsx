@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Bike, ChefHat, UserRound } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Field } from '@/components/ui/Field'
 import { useAuth } from '@/context/AuthContext'
 import { AuthCard, AuthLink } from './AuthCard'
-import { homeFor } from '@/lib/format'
+import { homeFor, ROLE_LABEL } from '@/lib/format'
 
 const ROLES = [
   { value: 'CUSTOMER', icon: UserRound, label: 'زبون', hint: 'بدي أطلب أكل' },
@@ -13,15 +13,26 @@ const ROLES = [
   { value: 'DRIVER', icon: Bike, label: 'سائق توصيل', hint: 'بدي أوصّل طلبات' },
 ]
 
+/** Links like "سجّل مطعمك" and "اشتغل سائق" open this page with ?role=owner or ?role=driver. */
+const ROLE_PARAM = { owner: 'RESTAURANT_OWNER', driver: 'DRIVER' }
+
 export default function RegisterPage() {
   const { user, register } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [form, setForm] = useState({ role: { owner: 'RESTAURANT_OWNER', driver: 'DRIVER' }[params.get('role')] || 'CUSTOMER', name: '', email: '', phone: '', password: '', restaurantName: '' })
+  const wanted = ROLE_PARAM[params.get('role')]
+  const [form, setForm] = useState({ role: wanted || 'CUSTOMER', name: '', email: '', phone: '', password: '', restaurantName: '' })
   const [errors, setErrors] = useState({})
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  if (user && !submitting) {
+    // Signed in with another kind of account (e.g. a customer tapping "سجّل مطعمك"): a restaurant or a driver
+    // needs its own account, so offer to sign out and fill in the form with that kind already chosen.
+    if (wanted && user.role !== wanted) return <NeedsNewAccount user={user} wanted={wanted} />
+    // Already that kind of account: straight to its pages.
+    if (wanted) return <Navigate to={homeFor(user)} replace />
+  }
   if (user) return <Navigate to={user.role === 'RESTAURANT_OWNER' ? '/dashboard/settings' : homeFor(user)} replace state={{ welcome: true }} />
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
@@ -81,6 +92,29 @@ export default function RegisterPage() {
           {submitting ? 'جاري إنشاء الحساب…' : 'إنشاء الحساب'}
         </button>
       </form>
+    </AuthCard>
+  )
+}
+
+/** Shown when a signed-in user follows "سجّل مطعمك" / "اشتغل سائق" with an account of another kind. */
+function NeedsNewAccount({ user, wanted }) {
+  const { logout } = useAuth()
+  const owner = wanted === 'RESTAURANT_OWNER'
+  return (
+    <AuthCard title={owner ? 'سجّل مطعمك' : 'اشتغل سائق'} subtitle={owner ? 'استقبل الطلبات وأدِر قائمتك من لوحة وحدة.' : 'اختار الطلبات اللي بتناسبك، ووصّلها بوقتك.'}>
+      <p className="text-center text-[15px] leading-relaxed text-stone-600">
+        إنت داخل هلأ بحساب <b className="text-ink">{user.name}</b> ({ROLE_LABEL[user.role]}).
+        <br />
+        {owner ? 'المطعم' : 'السائق'} بيحتاج حساب خاص فيه بإيميل تاني.
+      </p>
+      <div className="mt-6 flex flex-col gap-3">
+        <button type="button" className="btn-primary" onClick={logout}>
+          تسجيل الخروج وإنشاء حساب {owner ? 'مطعم' : 'سائق'}
+        </button>
+        <Link to={homeFor(user)} className="btn-secondary">
+          رجوع
+        </Link>
+      </div>
     </AuthCard>
   )
 }
