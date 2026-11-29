@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Bike, ChefHat, UserRound } from 'lucide-react'
 import { Alert } from '@/components/ui/Alert'
 import { Field } from '@/components/ui/Field'
 import { useAuth } from '@/context/AuthContext'
+import { scrollToTop } from '@/hooks/useLenis'
 import { AuthCard, AuthLink } from './AuthCard'
 import { homeFor, ROLE_LABEL } from '@/lib/format'
 
@@ -25,6 +26,17 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({})
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  // Following "سجّل مطعمك" / "اشتغل سائق" while already on this page only changes ?role=, so the page stays
+  // mounted: pick the new kind of account, and go back to the top where the form is.
+  const [shownFor, setShownFor] = useState(wanted)
+  if (shownFor !== wanted) {
+    setShownFor(wanted)
+    setForm((f) => ({ ...f, role: wanted || 'CUSTOMER' }))
+  }
+  useEffect(() => {
+    scrollToTop()
+  }, [wanted])
 
   if (user && !submitting) {
     // Signed in with another kind of account (e.g. a customer tapping "سجّل مطعمك"): a restaurant or a driver
