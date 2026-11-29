@@ -13,6 +13,37 @@ import myRestaurantRoutes from './routes/myRestaurant.routes.js'
 import ordersRoutes from './routes/orders.routes.js'
 import restaurantsRoutes from './routes/restaurants.routes.js'
 
+/**
+ * Sends the Brotli / gzip copy of a built file made at build time (client/scripts/precompress.mjs) when the
+ * browser accepts it, instead of compressing the same file again for every visitor. Falls through to the plain
+ * file (and the compression middleware) when there is no copy.
+ */
+function precompressed(dir) {
+  const exists = new Map() // file → whether it has a .br / .gz copy (the built files never change while running)
+  const has = (file) => {
+    if (!exists.has(file)) exists.set(file, fs.existsSync(file))
+    return exists.get(file)
+  }
+  return (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+    let file
+    try {
+      file = path.join(dir, path.normalize(decodeURIComponent(req.path)))
+    } catch {
+      return next() // malformed address: let the static handler answer it
+    }
+    if (!file.startsWith(dir + path.sep)) return next()
+    const accepts = req.headers['accept-encoding'] || ''
+    for (const [encoding, ext] of [['br', '.br'], ['gzip', '.gz']]) {
+      if (!new RegExp(`\\b${encoding}\\b`).test(accepts) || !has(file + ext)) continue
+      res.set({ 'Content-Encoding': encoding, Vary: 'Accept-Encoding' })
+      res.type(path.extname(file)) // the type of the original file, not of .br / .gz
+      return res.sendFile(file + ext, { immutable: true, maxAge: '1y' })
+    }
+    next()
+  }
+}
+
 export const app = express()
 
 // Railway (and most hosts) put the app behind a proxy; needed for correct client IPs in rate limiting.
@@ -47,7 +78,8 @@ const clientDist = process.env.CLIENT_DIST || path.resolve(import.meta.dirname, 
 if (fs.existsSync(path.join(clientDist, 'index.html'))) {
   // Built files in /assets have a content hash in their name, so a browser can keep them for a year;
   // photos for a week; index.html is always checked again so a new deploy shows up right away.
-  app.use('/assets', express.static(path.join(clientDist, 'assets'), { index: false, immutable: true, maxAge: '1y' }))
+  const assets = path.join(clientDist, 'assets')
+  app.use('/assets', precompressed(assets), express.static(assets, { index: false, immutable: true, maxAge: '1y' }))
   app.use(express.static(clientDist, { index: false, maxAge: '7d' }))
   app.get(/^(?!\/api(\/|$)).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } }))
 }
