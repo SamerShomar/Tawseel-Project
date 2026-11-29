@@ -57,6 +57,63 @@ function useCurrentSection(enabled) {
   return enabled ? current : null
 }
 
+/**
+ * True once the hero's own order buttons have scrolled up out of view (under the bar), so the bar can
+ * offer its order button only then. Watched with an IntersectionObserver.
+ */
+function usePastHeroCta(enabled) {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    if (!enabled) return
+    let observer
+    const start = () => {
+      const cta = document.querySelector('#overview .hero-cta')
+      if (!cta) return false
+      // The top 48px are under the sticky bar, so they don't count as "in view".
+      observer = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.top < 48), { rootMargin: '-48px 0px 0px 0px' })
+      observer.observe(cta)
+      return true
+    }
+    // The hero renders with the page, which may still be loading.
+    const timer = start() ? null : setInterval(() => start() && clearInterval(timer), 200)
+    return () => {
+      clearInterval(timer)
+      observer?.disconnect()
+    }
+  }, [enabled])
+  return enabled && past
+}
+
+/**
+ * The bar's order button on the home page: hidden while the hero (with its own order button) is on screen,
+ * then it makes room for itself and drops in once you scroll past. The room opens by animating the grid
+ * column from 0 to its full width; the clip that hides it is lifted when it has finished opening, so the
+ * button's hover lift, glow and magnetic pull aren't cut.
+ */
+function BarOrderButton({ show }) {
+  const [open, setOpen] = useState(false) // the room has finished opening
+  return (
+    <div
+      className={`grid transition-[grid-template-columns] duration-500 ease-apple ${show ? 'grid-cols-[1fr]' : 'grid-cols-[0fr]'}`}
+      onTransitionEnd={(e) => e.target === e.currentTarget && setOpen(show)}
+      inert={!show}
+    >
+      <div className={`min-w-0 ${show && open ? '' : 'overflow-hidden'}`}>
+        {/* The drop-in runs on this wrapper; the button keeps its own hover and magnetic transitions. */}
+        <span
+          className={`ms-1 inline-block transition-[opacity,scale,translate] ease-apple ${
+            show ? 'translate-y-0 scale-100 opacity-100 delay-150 duration-500' : '-translate-y-3 scale-75 opacity-0 duration-200'
+          }`}
+        >
+          <button onClick={() => jumpTo('restaurants')} data-magnetic className="btn-primary h-9 min-h-0 px-4 py-0 text-[13px] whitespace-nowrap">
+            اطلب الآن
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
+
 const CUSTOMER_LINKS = [
   { to: '/', label: 'المطاعم', end: true },
   { to: '/orders', label: 'طلباتي' },
@@ -226,6 +283,7 @@ function Navbar() {
   const sections = pathname === '/' && !isOwner && !isAdmin && !isDriver
   const links = sections ? allLinks.filter((l) => l.to !== '/') : allLinks
   const current = useCurrentSection(sections)
+  const pastHeroCta = usePastHeroCta(sections)
   const linkClass = (active) => `nav-link py-3 text-[13px] whitespace-nowrap transition ${active ? 'text-ink' : 'text-ink/70 hover:text-ink'}`
 
   // Close the menu after navigating, and on Escape.
@@ -302,11 +360,7 @@ function Navbar() {
                 تسجيل الدخول
               </Link>
             )}
-            {sections && (
-              <button onClick={() => jumpTo('restaurants')} data-magnetic className="btn-primary ms-1 h-9 min-h-0 px-4 py-0 text-[13px] whitespace-nowrap">
-                اطلب الآن
-              </button>
-            )}
+            {sections && <BarOrderButton show={pastHeroCta} />}
             <MenuButton open={open} onClick={() => setOpen((o) => !o)} />
           </div>
         </nav>
