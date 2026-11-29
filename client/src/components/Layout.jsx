@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Moon, ShoppingBag, Sun, UserRound } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
-import { scrollToTop, setScrollLocked, useLenis } from '@/hooks/useLenis'
+import { scrollToElement, scrollToTop, setScrollLocked, useLenis } from '@/hooks/useLenis'
 import { homeFor } from '@/lib/format'
 import { useTheme } from '@/lib/theme'
 import { Backdrop } from './motion/Backdrop'
@@ -12,6 +12,107 @@ import { usePointerEffects } from './motion/usePointerEffects'
 import { VerifyEmailBanner } from './VerifyEmailBanner'
 
 const YEAR = new Date().getFullYear()
+
+/** Sections of the home page, linked from the bar while you're on it. */
+const HOME_SECTIONS = [
+  ['overview', 'نظرة عامة'],
+  ['restaurants', 'المطاعم'],
+  ['how', 'كيف بيشتغل'],
+  ['why', 'ليش توصيل'],
+]
+
+/** Scrolls to a home page section, leaving room for the sticky bar (48px). */
+const jumpTo = (id) => scrollToElement(document.getElementById(id), 48)
+
+/**
+ * The home page section being read: the one crossing a thin line 40% down the screen.
+ * Watched with an IntersectionObserver, so nothing is measured on each frame of the scroll.
+ */
+function useCurrentSection(enabled) {
+  const [current, setCurrent] = useState(null)
+  useEffect(() => {
+    if (!enabled) return
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)),
+      { rootMargin: '-40% 0px -59% 0px' },
+    )
+    // The sections render with the page, which may still be loading: look for them until all are there.
+    const watched = new Set()
+    const watch = () => {
+      for (const [id] of HOME_SECTIONS) {
+        const el = document.getElementById(id)
+        if (el && !watched.has(el)) {
+          watched.add(el)
+          observer.observe(el)
+        }
+      }
+      return watched.size === HOME_SECTIONS.length
+    }
+    const timer = watch() ? null : setInterval(() => watch() && clearInterval(timer), 300)
+    return () => {
+      clearInterval(timer)
+      observer.disconnect()
+    }
+  }, [enabled])
+  return enabled ? current : null
+}
+
+/**
+ * True once the hero's own order buttons have scrolled up out of view (under the bar), so the bar can
+ * offer its order button only then. Watched with an IntersectionObserver.
+ */
+function usePastHeroCta(enabled) {
+  const [past, setPast] = useState(false)
+  useEffect(() => {
+    if (!enabled) return
+    let observer
+    const start = () => {
+      const cta = document.querySelector('#overview .hero-cta')
+      if (!cta) return false
+      // The top 48px are under the sticky bar, so they don't count as "in view".
+      observer = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.top < 48), { rootMargin: '-48px 0px 0px 0px' })
+      observer.observe(cta)
+      return true
+    }
+    // The hero renders with the page, which may still be loading.
+    const timer = start() ? null : setInterval(() => start() && clearInterval(timer), 200)
+    return () => {
+      clearInterval(timer)
+      observer?.disconnect()
+    }
+  }, [enabled])
+  return enabled && past
+}
+
+/**
+ * The bar's order button on the home page: hidden while the hero (with its own order button) is on screen,
+ * then it makes room for itself and drops in once you scroll past. The room opens by animating the grid
+ * column from 0 to its full width; the clip that hides it is lifted when it has finished opening, so the
+ * button's hover lift, glow and magnetic pull aren't cut.
+ */
+function BarOrderButton({ show }) {
+  const [open, setOpen] = useState(false) // the room has finished opening
+  return (
+    <div
+      className={`grid transition-[grid-template-columns] duration-500 ease-apple ${show ? 'grid-cols-[1fr]' : 'grid-cols-[0fr]'}`}
+      onTransitionEnd={(e) => e.target === e.currentTarget && setOpen(show)}
+      inert={!show}
+    >
+      <div className={`min-w-0 ${show && open ? '' : 'overflow-hidden'}`}>
+        {/* The drop-in runs on this wrapper; the button keeps its own hover and magnetic transitions. */}
+        <span
+          className={`ms-1 inline-block transition-[opacity,scale,translate] ease-apple ${
+            show ? 'translate-y-0 scale-100 opacity-100 delay-150 duration-500' : '-translate-y-3 scale-75 opacity-0 duration-200'
+          }`}
+        >
+          <button onClick={() => jumpTo('restaurants')} data-magnetic className="btn-primary h-9 min-h-0 px-4 py-0 text-[13px] whitespace-nowrap">
+            اطلب الآن
+          </button>
+        </span>
+      </div>
+    </div>
+  )
+}
 
 const CUSTOMER_LINKS = [
   { to: '/', label: 'المطاعم', end: true },
@@ -91,7 +192,7 @@ function MenuButton({ open, onClick }) {
 }
 
 /** Full-screen frosted-glass menu on phones: large links that slide in one after another. */
-function MobileMenu({ open, links, onClose }) {
+function MobileMenu({ open, links, sections, onClose }) {
   const { user, canOrder, logout } = useAuth()
 
   const items = [
@@ -114,6 +215,27 @@ function MobileMenu({ open, links, onClose }) {
       inert={!open}
     >
       <ul className="px-10 pt-6 pb-10">
+        {sections && (
+          <li className={`mb-4 border-b border-tint/10 pb-4 transition duration-500 ${open ? 'opacity-100' : 'opacity-0'}`} style={{ transitionDelay: open ? '60ms' : '0ms' }}>
+            <p className="mb-1 text-[13px] text-stone-500">بهالصفحة</p>
+            <div className="flex flex-wrap gap-x-5">
+              {HOME_SECTIONS.map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    onClose()
+                    // Wait for the page to unlock (the menu freezes scrolling while open).
+                    setTimeout(() => jumpTo(id), 80)
+                  }}
+                  className="py-2 text-[17px] text-ink"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </li>
+        )}
         {items.map((l, i) => (
           <li
             key={l.to}
@@ -150,11 +272,19 @@ function MobileMenu({ open, links, onClose }) {
 
 /** Global navigation: thin translucent bar, centered links on desktop, menu button on phones. */
 function Navbar() {
-  const { user, canOrder, logout } = useAuth()
+  const { user, canOrder, logout, isOwner, isAdmin, isDriver } = useAuth()
   const { count } = useCart()
   const { pathname } = useLocation()
-  const links = useNavLinks()
+  const allLinks = useNavLinks()
   const [open, setOpen] = useState(false)
+
+  // On the home page, visitors and customers get the page's sections in the bar (and an order button);
+  // the "المطاعم" page link would just repeat the restaurants section, so it steps aside.
+  const sections = pathname === '/' && !isOwner && !isAdmin && !isDriver
+  const links = sections ? allLinks.filter((l) => l.to !== '/') : allLinks
+  const current = useCurrentSection(sections)
+  const pastHeroCta = usePastHeroCta(sections)
+  const linkClass = (active) => `nav-link py-3 text-[13px] whitespace-nowrap transition ${active ? 'text-ink' : 'text-ink/70 hover:text-ink'}`
 
   // Close the menu after navigating, and on Escape.
   useEffect(() => {
@@ -185,14 +315,24 @@ function Navbar() {
             توصيل
           </Link>
 
-          <div className="hidden flex-1 items-center justify-center gap-8 md:flex">
+          <div className="hidden flex-1 items-center justify-center gap-5 md:flex lg:gap-8">
+            {sections &&
+              HOME_SECTIONS.map(([id, label]) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={current === id ? 'location' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    jumpTo(id)
+                  }}
+                  className={linkClass(current === id)}
+                >
+                  {label}
+                </a>
+              ))}
             {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) => `nav-link py-3 text-[13px] transition ${isActive ? 'text-ink' : 'text-ink/70 hover:text-ink'}`}
-              >
+              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => linkClass(isActive)}>
                 {l.label}
               </NavLink>
             ))}
@@ -220,11 +360,12 @@ function Navbar() {
                 تسجيل الدخول
               </Link>
             )}
+            {sections && <BarOrderButton show={pastHeroCta} />}
             <MenuButton open={open} onClick={() => setOpen((o) => !o)} />
           </div>
         </nav>
       </header>
-      <MobileMenu open={open} links={links} onClose={() => setOpen(false)} />
+      <MobileMenu open={open} links={links} sections={sections} onClose={() => setOpen(false)} />
     </>
   )
 }
