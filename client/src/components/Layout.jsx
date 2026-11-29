@@ -4,6 +4,7 @@ import { Moon, ShoppingBag, Sun, UserRound } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { scrollToElement, scrollToTop, setScrollLocked, useLenis } from '@/hooks/useLenis'
+import { usePresence } from '@/hooks/usePresence'
 import { homeFor } from '@/lib/format'
 import { useTheme } from '@/lib/theme'
 import { Backdrop } from './motion/Backdrop'
@@ -400,6 +401,8 @@ function Footer() {
 export function Layout() {
   useLenis()
   usePointerEffects()
+  const { user } = useAuth()
+  usePresence(user ? `${user.id}:${user.role}` : null)
   const { pathname } = useLocation()
   // Braces matter: window.scrollTo can return a Promise, and an effect must return nothing or a cleanup function.
   useEffect(() => {

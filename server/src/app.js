@@ -12,6 +12,7 @@ import driverRoutes from './routes/driver.routes.js'
 import authRoutes from './routes/auth.routes.js'
 import myRestaurantRoutes from './routes/myRestaurant.routes.js'
 import ordersRoutes from './routes/orders.routes.js'
+import presenceRoutes from './routes/presence.routes.js'
 import restaurantsRoutes from './routes/restaurants.routes.js'
 
 /**
@@ -79,6 +80,7 @@ app.use('/api/orders', ordersRoutes)
 app.use('/api/my-restaurant', myRestaurantRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/driver', driverRoutes)
+app.use('/api/presence', presenceRoutes)
 
 // In production the built React app (client/dist) is served by this same server,
 // so the site and the API share one URL. Every non-API page returns index.html (React Router handles it).

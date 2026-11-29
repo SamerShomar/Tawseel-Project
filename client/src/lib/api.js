@@ -1,6 +1,6 @@
 // Small fetch wrapper for the Tawseel REST API.
 // In development Vite proxies /api to the Express server (see vite.config.js).
-const BASE_URL = import.meta.env.VITE_API_URL || '/api'
+export const BASE_URL = import.meta.env.VITE_API_URL || '/api'
 const TOKEN_KEY = 'tawseel_token'
 
 export const tokenStore = {

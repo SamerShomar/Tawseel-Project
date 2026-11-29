@@ -3,6 +3,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
 import { orderDto, publicUser } from '../lib/serialize.js'
+import { onlineNow } from '../lib/presence.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 
@@ -50,6 +51,7 @@ router.get('/stats', async (req, res) => {
       byStatus: statusCounts,
     },
     deliveredRevenue: Number(revenue._sum.total ?? 0),
+    online: onlineNow(),
     recentOrders: recentOrders.map(orderDto),
   })
 })
