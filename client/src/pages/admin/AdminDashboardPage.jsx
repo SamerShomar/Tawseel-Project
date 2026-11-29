@@ -32,6 +32,42 @@ function Stat({ icon: Icon, label, value, format, hint, to }) {
   )
 }
 
+const ONLINE_KINDS = [
+  ['GUEST', 'زائر'],
+  ['CUSTOMER', 'زبون'],
+  ['RESTAURANT_OWNER', 'مطعم'],
+  ['DRIVER', 'سائق'],
+  ['ADMIN', 'أدمن'],
+]
+
+/** People on the site right now (any open tab in the last two minutes), with a live pulse. */
+function OnlineNow({ online }) {
+  return (
+    <section aria-label="المتصلين الآن" className="card mb-5 flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+      <div className="flex items-center gap-3">
+        <span className="relative flex size-3" aria-hidden>
+          <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/60" />
+          <span className="relative size-3 rounded-full bg-emerald-500" />
+        </span>
+        <p className="text-[16px]">
+          <b className="text-[28px] font-semibold tabular-nums">
+            <CountUp value={online.total} />
+          </b>{' '}
+          متصل الآن
+        </p>
+      </div>
+      <ul className="flex flex-wrap gap-2">
+        {ONLINE_KINDS.map(([kind, label]) => (
+          <li key={kind} className="rounded-full bg-tint/[0.05] px-3 py-1 text-[13px] text-stone-600">
+            {label} <b className="tabular-nums text-ink">{online[kind] ?? 0}</b>
+          </li>
+        ))}
+      </ul>
+      <p className="ms-auto text-[12px] text-stone-500">يتحدّث كل 15 ثانية · أي تبويب مفتوح آخر دقيقتين</p>
+    </section>
+  )
+}
+
 /** Horizontal bar that grows from zero to its share when the page opens. */
 function Bar({ share, className }) {
   const [width, setWidth] = useState(0)
@@ -47,13 +83,13 @@ function Bar({ share, className }) {
 }
 
 export default function AdminDashboardPage() {
-  const { data, error, loading } = useApi('/admin/stats', { pollMs: 30000 })
+  const { data, error, loading } = useApi('/admin/stats', { pollMs: 15000 })
   const statsRef = useReveal([Boolean(data)])
 
   if (loading) return <Spinner />
   if (error) return <Page title="نظرة عامة"><Alert>{error.message}</Alert></Page>
 
-  const { users, pendingDrivers, restaurants, orders, deliveredRevenue, recentOrders } = data
+  const { users, pendingDrivers, restaurants, orders, deliveredRevenue, recentOrders, online } = data
   const statuses = [...ORDER_STEPS, 'REJECTED']
   const maxStatus = Math.max(1, ...statuses.map((s) => orders.byStatus[s]))
 
@@ -71,6 +107,8 @@ export default function AdminDashboardPage() {
           </span>
         </Link>
       )}
+
+      {online && <OnlineNow online={online} />}
 
       <div ref={statsRef} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat icon={UsersRound} label="المستخدمين" value={users.CUSTOMER + users.RESTAURANT_OWNER + users.DRIVER} hint={`${users.CUSTOMER} زبون · ${users.RESTAURANT_OWNER} مطعم · ${users.DRIVER} سائق`} to="/admin/users" />
