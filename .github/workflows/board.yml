@@ -1,0 +1,18 @@
+name: Project board setup
+
+on:
+  push:
+    branches: [claude/peaceful-tesla-ndh1uh]
+    paths: [.github/board/**, .github/workflows/board.yml]
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/board/setup.mjs
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
