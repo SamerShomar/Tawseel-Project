@@ -107,3 +107,7 @@ package.json            root scripts used by Railway (build client, start server
 ## Workflow
 
 One branch per feature, and a pull request reviewed by another member before merging to `main`. CI must pass.
+
+## AI assistance
+
+We used AI (Claude) to help write the code and the tests of this project.
