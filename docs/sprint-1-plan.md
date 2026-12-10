@@ -323,6 +323,8 @@ A story is considered done when:
 
 - Progress on Story \#1
 
+**Saturday:**
+
 - Continue Story \#1: verify-email page and endpoints
 
 - Start Story \#2: login endpoint
