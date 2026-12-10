@@ -297,9 +297,9 @@ A story is considered done when:
 
 ## Sprint Schedule
 
-### Week 1 (Days 1–7)
+### Week 1 (Days 1–7: 08/12/2026 – 14/12/2026)
 
-**Monday:**
+**Tuesday (08/12/2026):**
 
 - Sprint planning meeting (1 hour)
 
@@ -307,7 +307,7 @@ A story is considered done when:
 
 - Start the Project Setup & Configuration story
 
-**Wednesday:**
+**Wednesday (09/12/2026):**
 
 - Daily standup (15 min)
 
@@ -315,7 +315,7 @@ A story is considered done when:
 
 - Begin Story \#1: database tables and the register endpoint
 
-**Friday:**
+**Friday (11/12/2026):**
 
 - Daily standup (15 min)
 
@@ -323,15 +323,17 @@ A story is considered done when:
 
 - Progress on Story \#1
 
-**Saturday:**
+**Monday (14/12/2026):**
+
+- Daily standup (15 min)
 
 - Continue Story \#1: verify-email page and endpoints
 
 - Start Story \#2: login endpoint
 
-### Week 2 (Days 8–14)
+### Week 2 (Days 8–14: 15/12/2026 – 21/12/2026)
 
-**Monday:**
+**Wednesday (16/12/2026):**
 
 - Daily standup (15 min)
 
@@ -339,7 +341,7 @@ A story is considered done when:
 
 - Complete Story \#2: login form, logout, protected pages
 
-**Wednesday:**
+**Friday (18/12/2026):**
 
 - Daily standup (15 min)
 
@@ -347,7 +349,9 @@ A story is considered done when:
 
 - Begin testing and bug fixing
 
-**Friday:**
+**Monday (21/12/2026):**
+
+- Daily standup (15 min)
 
 - Final testing
 
