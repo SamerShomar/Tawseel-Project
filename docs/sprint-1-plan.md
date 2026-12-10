@@ -30,12 +30,12 @@
 
 ## Selected User Stories
 
-| **Story**                              | **Points** | **Priority** | **Assigned to**                      |
-|----------------------------------------|------------|--------------|--------------------------------------|
-| Enabler: Project Setup & Configuration | 2          | Must-Have    | Whole Team                           |
-| \#1: Sign Up and Verify Email          | 8          | Must-Have    | Mohammed (lead), Ahmad, Samer, Basil |
-| \#2: Login and Logout                  | 3          | Must-Have    | Mohammed (lead), Samer, Basil        |
-| **Total Selected**                     | **13**     |              | **within the 13–15 point capacity**  |
+| **Story**                              | **Points** | **Priority** | **Assigned to**                       |
+|----------------------------------------|------------|--------------|---------------------------------------|
+| Enabler: Project Setup & Configuration | 2          | Must-Have    | Whole Team                            |
+| \#1: Sign Up and Verify Email          | 8          | Must-Have    | Mohammed (lead), Ahmad, Samer, Baseil |
+| \#2: Login and Logout                  | 3          | Must-Have    | Mohammed (lead), Samer, Baseil        |
+| **Total Selected**                     | **13**     |              | **within the 13–15 point capacity**   |
 
 ### Story: Project Setup & Configuration (enabler)
 
@@ -51,7 +51,7 @@ Set up the repository, the frontend and backend projects, the database and the C
 
 **Tasks:**
 
-> ☐ Create the repository structure (client/, server/, docs/), branch rules and README setup instructions - Basil (1 hour)
+> ☐ Create the repository structure (client/, server/, docs/), branch rules and README setup instructions - Baseil (1 hour)
 >
 > ☐ Set up the React + Vite + Tailwind client and its folder structure - Samer (0.5 hour)
 >
@@ -59,7 +59,7 @@ Set up the repository, the frontend and backend projects, the database and the C
 >
 > ☐ Prepare the test database used by the tests and the CI workflow - Ahmad (0.5 hour)
 >
-> ☐ Add the GitHub Actions CI workflow: install, lint, tests and build on every pull request - Basil (1 hour)
+> ☐ Add the GitHub Actions CI workflow: install, lint, tests and build on every pull request - Baseil (1 hour)
 
 **Acceptance Criteria:**
 
@@ -75,7 +75,7 @@ Set up the repository, the frontend and backend projects, the database and the C
 
 **Points:** 8
 
-**Assigned to:** Mohammed (lead), Ahmad, Samer, Basil
+**Assigned to:** Mohammed (lead), Ahmad, Samer, Baseil
 
 **Priority:** Must-Have
 
@@ -101,9 +101,9 @@ As a new user (customer, restaurant owner or delivery driver), I want to create 
 >
 > ☐ Build the verify-email page and the "verify your email" banner - Samer (1 hour)
 >
-> ☐ Write API tests for sign-up and email verification - Basil (1.5 hours)
+> ☐ Write API tests for sign-up and email verification - Baseil (1.5 hours)
 >
-> ☐ Test the sign-up flow by hand on desktop and phone - Basil (0.5 hour)
+> ☐ Test the sign-up flow by hand on desktop and phone - Baseil (0.5 hour)
 
 **Acceptance Criteria:**
 
@@ -165,7 +165,7 @@ As a new user (customer, restaurant owner or delivery driver), I want to create 
 
 **Points:** 3
 
-**Assigned to:** Mohammed (lead), Samer, Basil
+**Assigned to:** Mohammed (lead), Samer, Baseil
 
 **Priority:** Must-Have
 
@@ -183,7 +183,7 @@ As a registered user, I want to log in and log out, so that I can reach my own p
 >
 > ☐ Design the login form, logout, protected pages and the home page for each account type - Samer (1.5 hours)
 >
-> ☐ Write API tests for login, wrong password, suspended account and protected routes - Basil (1 hour)
+> ☐ Write API tests for login, wrong password, suspended account and protected routes - Baseil (1 hour)
 
 **Acceptance Criteria:**
 
@@ -259,7 +259,7 @@ As a registered user, I want to log in and log out, so that I can reach my own p
 
 **Estimated:** 4.5 hours
 
-**Basil Ahmad Ibrahim Abu Nada (Integration, testing and documentation):**
+**Baseil Abo Nada (Integration, testing and documentation):**
 
 - Repository structure, README, CI workflow
 
@@ -323,8 +323,6 @@ A story is considered done when:
 
 - Progress on Story \#1
 
-**Weekend:**
-
 - Continue Story \#1: verify-email page and endpoints
 
 - Start Story \#2: login endpoint
@@ -379,7 +377,7 @@ Each member answers:
 
 ## Sprint Review Plan
 
-**Date/Time:** 14/12/2026 (last day of the sprint)
+**Date/Time:** 21/12/2026 (last day of the sprint)
 
 **Attendees:** Team + Instructor
 
@@ -403,7 +401,7 @@ Each member answers:
 
 ## Sprint Retrospective Plan
 
-**Date/Time:** 14/12/2026, after the sprint review
+**Date/Time:** 21/12/2026, after the sprint review
 
 **Attendees:** Team only
 
@@ -493,9 +491,9 @@ Sprint 1 will be successful if:
 
 **Prepared by:** Samer AboShomar (Product Owner)
 
-**Date:** 01/12/2026
+**Date:** 08/12/2026
 
-**Reviewed by Team:** Mohammed Mattar, Ahmad AlSaftawi, Baseil Abu Nada
+**Reviewed by Team:** Mohammed Mattar, Ahmad AlSaftawi, Baseil Abo Nada
 
 **Team Commitment:**
 
@@ -503,10 +501,10 @@ We commit to working together, communicating openly, supporting each other, and 
 
 **Signatures:**
 
-- Samer AboShomar - \[08/12/2026\]
+- Samer AboShomar - 08/12/2026
 
-- Mohammed Mattar - \[08/12/2026\]
+- Mohammed Mattar - 08/12/2026
 
-- Ahmad AlSaftawi - \[08/12/2026\]
+- Ahmad AlSaftawi - 08/12/2026
 
-- Baseil Abu Nada - \[08/12/2026\]
+- Baseil Abo Nada - 08/12/2026
