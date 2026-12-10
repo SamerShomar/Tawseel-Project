@@ -323,9 +323,7 @@ A story is considered done when:
 
 - Progress on Story \#1
 
-**Monday (14/12/2026):**
-
-- Daily standup (15 min)
+**Saturday (12/12/2026):**
 
 - Continue Story \#1: verify-email page and endpoints
 
